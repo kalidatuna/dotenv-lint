@@ -11,6 +11,13 @@ arguments cannot be used. Warnings fail only with `--strict`. Choose `--quiet`
 when an automation only needs the exit status; argument and input failures still
 appear on stderr.
 
+If text or GitHub annotation output contains characters that stdout cannot
+encode, the command returns 2 with an output-encoding error instead of a
+traceback. Use `--format json` or `--format jsonl` for ASCII-safe records that
+preserve Unicode filenames and key names through JSON escapes. Output before
+the error may be incomplete; use the exit status when consuming diagnostics.
+Quiet mode does not write lint diagnostics and keeps its usual lint exit status.
+
 To emit GitHub Actions annotations from a workflow step after installing the tool:
 
 ```yaml

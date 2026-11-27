@@ -36,6 +36,16 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    """Run the CLI and report unrepresentable diagnostic output without a traceback."""
+    try:
+        return _main(argv)
+    except UnicodeEncodeError:
+        print("dotenv-lint: output encoding cannot represent diagnostics; use --format json or --format jsonl",
+              file=sys.stderr)
+        return 2
+
+
+def _main(argv: Optional[List[str]] = None) -> int:
     ap = build_parser()
     args = ap.parse_args(argv)
     if args.stdin_filename is not None:

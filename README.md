@@ -100,7 +100,7 @@ real `.env` files, so this is mainly useful for `.env.example` and templates.
 |------|---------|
 | 0    | No errors (warnings allowed unless `--strict`) |
 | 1    | At least one error, or any warning with `--strict` |
-| 2    | Invalid arguments, unreadable or invalid UTF-8 input, or malformed example file |
+| 2    | Invalid arguments, unreadable or invalid UTF-8 input, malformed example file, or diagnostics the output encoding cannot represent |
 
 ## Supported syntax
 
