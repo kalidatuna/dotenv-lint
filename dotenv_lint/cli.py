@@ -22,13 +22,15 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--stdin-filename", metavar="NAME", help="use this diagnostic filename for input read from -")
     ap.add_argument("-f", "--format", choices=["text", "json", "jsonl", "github"], default="text")
     ap.add_argument("-q", "--quiet", action="store_true", help="suppress text diagnostics; keep exit status")
-    ap.add_argument("--select", metavar="CODES", help="only report these comma-separated rule codes")
+    ap.add_argument("--select", action="append", metavar="CODES",
+                    help="only report these comma-separated rule codes; repeat to add codes")
     ap.add_argument("--strict", action="store_true", help="treat warnings as errors")
     ap.add_argument(
         "--ignore",
-        default="",
+        action="append",
+        default=[],
         metavar="CODES",
-        help="comma-separated rule codes to skip, e.g. W001,W003",
+        help="comma-separated rule codes to skip, e.g. W001,W003; repeat to add codes",
     )
     ap.add_argument("--list-rules", action="store_true", help="list supported rules without reading inputs")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -53,11 +55,11 @@ def _main(argv: Optional[List[str]] = None) -> int:
             ap.error("--stdin-filename requires a nonempty name")
         if "-" not in args.files:
             ap.error("--stdin-filename requires - as an input file")
-    ignored = {c.strip().upper() for c in args.ignore.split(",") if c.strip()}
+    ignored = {c.strip().upper() for value in args.ignore for c in value.split(",") if c.strip()}
     if args.quiet and args.format != "text":
         ap.error("--quiet cannot be combined with machine-readable output")
     selected = RULE_CODES if args.select is None else {
-        c.strip().upper() for c in args.select.split(",") if c.strip()
+        c.strip().upper() for value in args.select for c in value.split(",") if c.strip()
     }
     if not selected:
         ap.error("--select requires at least one rule code")

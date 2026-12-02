@@ -56,7 +56,10 @@ or GitHub Actions output.
 Unknown codes passed to `--ignore` or `--select` are argument errors, including
 typos. Codes are case-insensitive. `--select` requires at least one code;
 `--ignore` removes codes from that selection. Filtering controls both diagnostics
-and the exit status. Invalid comparison templates remain input errors even when
+and the exit status. Repeat either option to combine its codes, for example
+`--ignore W001 --ignore W003` is equivalent to `--ignore W001,W003`. All
+occurrences are validated, and ignores win regardless of option order.
+Invalid comparison templates remain input errors even when
 their rule codes are ignored or excluded.
 
 `--list-rules` prints the full rule inventory without reading files. Combine it

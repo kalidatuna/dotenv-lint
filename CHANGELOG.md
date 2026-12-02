@@ -4,6 +4,9 @@
 
 ### Added
 
+- Combine codes from repeated `--select` and `--ignore` options instead of
+  discarding earlier values. Validate every occurrence, with ignores taking
+  precedence regardless of option order.
 - Read lint input or the comparison template from stdin with `-`. Stdin cannot
   supply both sides of a comparison.
 - Add `--stdin-filename NAME` to label piped lint input in diagnostics without
