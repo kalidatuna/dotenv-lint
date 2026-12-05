@@ -80,6 +80,8 @@ def _main(argv: Optional[List[str]] = None) -> int:
             for rule in rules:
                 print(f"{rule['code']} {rule['severity']}: {rule['description']}")
         return 0
+    if args.example == "":
+        ap.error("--example requires a nonempty path or - for stdin")
     if args.example == "-" and "-" in args.files:
         ap.error("stdin cannot be both an input file and the example")
     try:

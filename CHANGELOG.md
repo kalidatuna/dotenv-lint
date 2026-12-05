@@ -23,6 +23,8 @@
 
 ### Fixed
 
+- Reject an explicitly empty `--example` path before reading lint input instead
+  of silently disabling template comparison and potentially returning success.
 - Accept tabbed `export` prefixes and BOM-prefixed direct parser input.
 - Preserve Unicode separators in quoted values and parse comment-only values.
 - Normalize LF, CRLF, and CR consistently for files, stdin, and direct parser

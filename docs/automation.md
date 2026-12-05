@@ -81,3 +81,8 @@ The example template is read and validated before any input files or input stdin
 are read. If the template has invalid syntax, invalid keys, or duplicate keys,
 the command returns 2 immediately and leaves the input stream unread. Correct
 the template first, then rerun the input check.
+
+An explicitly empty template path (`--example ""` or `--example=`) is an argument
+error with exit status 2, rather than disabling comparison. This also catches an
+empty shell variable used as the template path. A template file whose contents
+are empty is still valid.
