@@ -84,6 +84,7 @@ def _main(argv: Optional[List[str]] = None) -> int:
         ap.error("--example requires a nonempty path or - for stdin")
     if args.example == "-" and "-" in args.files:
         ap.error("stdin cannot be both an input file and the example")
+    input_name = args.example
     try:
         example = parse(_read(args.example)) if args.example else None
         if example is not None:
@@ -92,9 +93,11 @@ def _main(argv: Optional[List[str]] = None) -> int:
                 for issue in invalid:
                     print(f"{args.example}:{issue.line}: {issue.code} error: {issue.message}", file=sys.stderr)
                 return 2
-        texts = [(name, _read(name)) for name in dict.fromkeys(args.files)]
+        texts = []
+        for input_name in dict.fromkeys(args.files):
+            texts.append((input_name, _read(input_name)))
     except UnicodeError:
-        print("dotenv-lint: input is not valid UTF-8", file=sys.stderr)
+        print(f"dotenv-lint: {ascii(input_name)}: input is not valid UTF-8", file=sys.stderr)
         return 2
     except OSError as exc:
         print(f"dotenv-lint: {exc.filename}: {exc.strerror}", file=sys.stderr)

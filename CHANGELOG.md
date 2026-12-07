@@ -23,6 +23,8 @@
 
 ### Fixed
 
+- Identify the failing input or template path in invalid UTF-8 errors, including
+  stdin, with ASCII-safe path escaping and without printing input contents.
 - Reject an explicitly empty `--example` path before reading lint input instead
   of silently disabling template comparison and potentially returning success.
 - Accept tabbed `export` prefixes and BOM-prefixed direct parser input.
