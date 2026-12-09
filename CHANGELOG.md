@@ -23,6 +23,8 @@
 
 ### Fixed
 
+- Escape non-printable characters in key names in warning and comparison
+  messages while preserving the original structured `key` field.
 - Identify the failing input or template path in invalid UTF-8 errors, including
   stdin, with ASCII-safe path escaping and without printing input contents.
 - Reject an explicitly empty `--example` path before reading lint input instead

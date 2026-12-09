@@ -67,7 +67,7 @@ def _duplicate_keys(result: ParseResult) -> List[Issue]:
 
 def _empty_values(result: ParseResult) -> List[Issue]:
     return [
-        Issue("W001", WARNING, e.line, f"{e.key} has an empty value", e.key)
+        Issue("W001", WARNING, e.line, f"{_display_key(e.key)} has an empty value", e.key)
         for e in result.entries
         if e.value == "" and e.quote is None
     ]
@@ -76,10 +76,15 @@ def _empty_values(result: ParseResult) -> List[Issue]:
 def _unquoted_whitespace(result: ParseResult) -> List[Issue]:
     """Shells split unquoted values on whitespace, so `source .env` breaks."""
     return [
-        Issue("W002", WARNING, e.line, f"{e.key} value contains whitespace; wrap it in quotes", e.key)
+        Issue("W002", WARNING, e.line, f"{_display_key(e.key)} value contains whitespace; wrap it in quotes", e.key)
         for e in result.entries
         if e.quote is None and any(ch.isspace() for ch in e.value)
     ]
+
+
+def _display_key(key: str) -> str:
+    """Keep control characters in invalid names from affecting diagnostic output."""
+    return key if key.isprintable() else repr(key)
 
 
 def compare(env: ParseResult, example: ParseResult) -> List[Issue]:
@@ -87,11 +92,11 @@ def compare(env: ParseResult, example: ParseResult) -> List[Issue]:
     env_keys = {e.key: e.line for e in env.entries}
     example_keys = {e.key for e in example.entries}
     issues = [
-        Issue("E004", ERROR, 0, f"{key} is defined in the example but missing", key)
+        Issue("E004", ERROR, 0, f"{_display_key(key)} is defined in the example but missing", key)
         for key in sorted(example_keys - set(env_keys))
     ]
     issues.extend(
-        Issue("W003", WARNING, line, f"{key} is not listed in the example", key)
+        Issue("W003", WARNING, line, f"{_display_key(key)} is not listed in the example", key)
         for key, line in env_keys.items()
         if key not in example_keys
     )
