@@ -23,6 +23,8 @@
 
 ### Fixed
 
+- Escape non-printable characters in filenames and stdin labels in text
+  diagnostics and input errors, preserving original structured filenames.
 - Escape non-printable characters in key names in warning and comparison
   messages while preserving the original structured `key` field.
 - Identify the failing input or template path in invalid UTF-8 errors, including

@@ -77,6 +77,12 @@ written. Physical input files keep their own names, and rule selection, exit
 status, and example comparison keep working normally. The option requires `-`
 as a lint input and a nonblank name. It does not label `--example -`.
 
+In text diagnostics and input errors, filenames containing non-printable
+characters are quoted and escaped to keep the diagnostic on one line. This
+also applies to stdin labels. Ordinary printable filenames keep their existing
+display. JSON and JSON Lines retain the original `file` value when decoded;
+GitHub annotations continue to use workflow-command escaping.
+
 The example template is read and validated before any input files or input stdin
 are read. If the template has invalid syntax, invalid keys, or duplicate keys,
 the command returns 2 immediately and leaves the input stream unread. Correct

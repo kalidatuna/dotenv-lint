@@ -91,7 +91,7 @@ def _main(argv: Optional[List[str]] = None) -> int:
             invalid = [issue for issue in check(example) if issue.severity == ERROR]
             if invalid:
                 for issue in invalid:
-                    print(f"{args.example}:{issue.line}: {issue.code} error: {issue.message}", file=sys.stderr)
+                    print(f"{_display_name(args.example)}:{issue.line}: {issue.code} error: {issue.message}", file=sys.stderr)
                 return 2
         texts = []
         for input_name in dict.fromkeys(args.files):
@@ -100,7 +100,7 @@ def _main(argv: Optional[List[str]] = None) -> int:
         print(f"dotenv-lint: {ascii(input_name)}: input is not valid UTF-8", file=sys.stderr)
         return 2
     except OSError as exc:
-        print(f"dotenv-lint: {exc.filename}: {exc.strerror}", file=sys.stderr)
+        print(f"dotenv-lint: {_display_name(str(exc.filename))}: {exc.strerror}", file=sys.stderr)
         return 2
     except ValueError:
         print("dotenv-lint: invalid input path", file=sys.stderr)
@@ -125,11 +125,16 @@ def _main(argv: Optional[List[str]] = None) -> int:
                 print(annotation(display_name, issue))
         elif not args.quiet:
             for issue in issues:
-                print(f"{display_name}:{issue.line}: {issue.code} {issue.severity}: {issue.message}")
+                print(f"{_display_name(display_name)}:{issue.line}: {issue.code} {issue.severity}: {issue.message}")
         failed = failed or any(args.strict or i.severity == ERROR for i in issues)
     if args.format == "json":
         print(json.dumps(report, indent=2))
     return 1 if failed else 0
+
+
+def _display_name(name: str) -> str:
+    """Keep non-printable filename characters from changing text diagnostics."""
+    return name if name.isprintable() else repr(name)
 
 
 def _read(name: str) -> str:
