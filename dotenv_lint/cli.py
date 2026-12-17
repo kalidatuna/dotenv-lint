@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import sys
 from dataclasses import asdict
@@ -100,7 +101,9 @@ def _main(argv: Optional[List[str]] = None) -> int:
         print(f"dotenv-lint: {ascii(input_name)}: input is not valid UTF-8", file=sys.stderr)
         return 2
     except OSError as exc:
-        print(f"dotenv-lint: {_display_name(str(exc.filename))}: {exc.strerror}", file=sys.stderr)
+        name = input_name if exc.filename is None else exc.filename
+        reason = exc.strerror or "unable to read input"
+        print(f"dotenv-lint: {_display_name(str(name))}: {reason}", file=sys.stderr)
         return 2
     except ValueError:
         print("dotenv-lint: invalid input path", file=sys.stderr)
@@ -139,11 +142,14 @@ def _display_name(name: str) -> str:
 
 def _read(name: str) -> str:
     if name == "-":
+        stream = sys.stdin
+        if stream is None or getattr(stream, "closed", False):
+            raise OSError(errno.EBADF, "standard input is unavailable")
         # Decode the original bytes, independent of locale or PYTHONIOENCODING.
         # String-only streams remain supported by callers embedding the CLI.
-        if hasattr(sys.stdin, "buffer"):
-            return sys.stdin.buffer.read().decode("utf-8-sig")
-        return sys.stdin.read()
+        if hasattr(stream, "buffer"):
+            return stream.buffer.read().decode("utf-8-sig")
+        return stream.read()
     # utf-8-sig drops the BOM that some Windows editors prepend.
     return Path(name).read_text(encoding="utf-8-sig")
 

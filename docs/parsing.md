@@ -24,7 +24,9 @@ of the Python stream's locale encoding. Invalid encoding returns 2 and identifie
 the failing input or example path on stderr (`'-'` for stdin). Paths are quoted
 with non-ASCII and control characters escaped, without copying input contents.
 Input read failures do not emit a partial lint report. Invalid filesystem paths
-also return 2 without a traceback.
+also return 2 without a traceback. If a command requests stdin and the stream
+is unavailable or cannot be read, the CLI identifies `-` on stderr and returns
+2, for both lint input and comparison templates.
 Comparison templates must have valid syntax, valid key names, and unique keys.
 Empty placeholder values in templates are allowed. Diagnostics include key names
 and line numbers, without copying values.
