@@ -2,8 +2,11 @@ import contextlib
 import io
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 from dotenv_lint.cli import main
 
@@ -73,6 +76,31 @@ class CliTest(unittest.TestCase):
     def test_json_output_empty_list_when_clean(self):
         _, out, _ = self.run_cli(self.write(".env", "A=1\n"), "-f", "json")
         self.assertEqual(json.loads(out), [])
+
+    def test_options_between_files_preserve_input_order_and_strict_status(self):
+        first = self.write("first.env", "FIRST=\n")
+        second = self.write("second.env", "SECOND=\n")
+        code, out, err = self.run_cli(first, "--strict", second, "--format", "json", first)
+        self.assertEqual((code, err), (1, ""))
+        self.assertEqual(
+            [(issue["file"], issue["code"]) for issue in json.loads(out)],
+            [(first, "W001"), (second, "W001")],
+        )
+
+    def test_double_dash_keeps_option_like_filename_literal(self):
+        self.write("first.env", "FIRST=1\n")
+        self.write("--strict", "SECOND=\n")
+        source = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            [sys.executable, "-m", "dotenv_lint", "first.env", "-f", "json", "--", "--strict"],
+            cwd=self.tmp.name, env=dict(os.environ, PYTHONPATH=str(source)),
+            capture_output=True, text=True,
+        )
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        self.assertEqual(
+            [(issue["file"], issue["code"]) for issue in json.loads(result.stdout)],
+            [("--strict", "W001")],
+        )
 
     def test_utf8_bom_and_crlf_are_accepted(self):
         path = os.path.join(self.tmp.name, ".env")

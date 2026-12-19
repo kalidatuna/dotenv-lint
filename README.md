@@ -25,6 +25,7 @@ python -m dotenv_lint .env
 ```bash
 dotenv-lint                         # lint ./.env
 dotenv-lint .env .env.local         # lint several files
+dotenv-lint .env --strict .env.local  # put an option between paths
 dotenv-lint -e .env.example         # also compare keys with the example
 dotenv-lint --strict                # fail on warnings too
 dotenv-lint --ignore W001,W003      # skip specific rules
@@ -45,6 +46,9 @@ Example output:
 .env:4: E003 error: duplicate key 'PORT' (first defined on line 2)
 .env:7: W002 warning: GREETING value contains whitespace; wrap it in quotes
 ```
+
+Options can appear before, between, or after input paths. Use `--` before paths
+that begin with a hyphen, for example `dotenv-lint -- --config.env`.
 
 Use `-` as the input path or `--example -` to read standard input. Stdin can
 supply one side of a comparison, never both. Repeated identical input paths

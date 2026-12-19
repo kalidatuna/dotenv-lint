@@ -50,7 +50,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 def _main(argv: Optional[List[str]] = None) -> int:
     ap = build_parser()
-    args = ap.parse_args(argv)
+    args = ap.parse_intermixed_args(argv)
     if args.stdin_filename is not None:
         if not args.stdin_filename.strip():
             ap.error("--stdin-filename requires a nonempty name")
