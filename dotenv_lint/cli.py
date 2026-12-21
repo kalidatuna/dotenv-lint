@@ -141,6 +141,7 @@ def _display_name(name: str) -> str:
 
 
 def _read(name: str) -> str:
+    # Keep BOM handling in parse() so each input skips at most one leading mark.
     if name == "-":
         stream = sys.stdin
         if stream is None or getattr(stream, "closed", False):
@@ -148,10 +149,9 @@ def _read(name: str) -> str:
         # Decode the original bytes, independent of locale or PYTHONIOENCODING.
         # String-only streams remain supported by callers embedding the CLI.
         if hasattr(stream, "buffer"):
-            return stream.buffer.read().decode("utf-8-sig")
+            return stream.buffer.read().decode("utf-8")
         return stream.read()
-    # utf-8-sig drops the BOM that some Windows editors prepend.
-    return Path(name).read_text(encoding="utf-8-sig")
+    return Path(name).read_text(encoding="utf-8")
 
 
 if __name__ == "__main__":

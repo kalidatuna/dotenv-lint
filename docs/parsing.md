@@ -3,7 +3,9 @@
 `parse(text)` returns entries and syntax errors without reading files, evaluating
 shell commands, expanding variables, or changing the process environment.
 
-- An optional leading UTF-8 BOM is ignored. A BOM inside a value is preserved.
+- One optional leading UTF-8 BOM is ignored. Any additional BOM is read as
+  content, so a second leading BOM before a key triggers an invalid-name error
+  (E002). A BOM inside a value is preserved.
 - LF, CRLF, and CR separate physical lines, including mixed endings. File input,
   piped input, and direct parser calls use the same line numbers and syntax rules.
   Unicode separators inside quoted values remain content. Actual multiline
