@@ -124,6 +124,8 @@ Multi-line values are not supported yet. See [parsing behavior](docs/parsing.md)
 for comment, encoding, and literal-value details.
 
 See [automation examples](docs/automation.md) for CI and diagnostic consumers.
+See the [Python API guide](docs/python-api.md) to parse, lint, and compare text
+inside your own scripts.
 
 ## Development
 
