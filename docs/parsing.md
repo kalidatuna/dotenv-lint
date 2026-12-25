@@ -32,6 +32,8 @@ is unavailable or cannot be read, the CLI identifies `-` on stderr and returns
 Comparison templates must have valid syntax, valid key names, and unique keys.
 Empty placeholder values in templates are allowed. Diagnostics include key names
 and line numbers, without copying values.
+Input-error diagnostics escape characters that stderr's encoding cannot represent,
+preserving the filename and error details even with a strict ASCII stream.
 Non-printable characters in key names are quoted and escaped in diagnostic
 messages so invalid names cannot insert terminal controls into those messages.
 The `key` field in Python issues and decoded JSON diagnostics retains the

@@ -43,8 +43,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         return _main(argv)
     except UnicodeEncodeError:
-        print("dotenv-lint: output encoding cannot represent diagnostics; use --format json or --format jsonl",
-              file=sys.stderr)
+        _print_error("dotenv-lint: output encoding cannot represent diagnostics; use --format json or --format jsonl")
         return 2
 
 
@@ -92,21 +91,21 @@ def _main(argv: Optional[List[str]] = None) -> int:
             invalid = [issue for issue in check(example) if issue.severity == ERROR]
             if invalid:
                 for issue in invalid:
-                    print(f"{_display_name(args.example)}:{issue.line}: {issue.code} error: {issue.message}", file=sys.stderr)
+                    _print_error(f"{_display_name(args.example)}:{issue.line}: {issue.code} error: {issue.message}")
                 return 2
         texts = []
         for input_name in dict.fromkeys(args.files):
             texts.append((input_name, _read(input_name)))
     except UnicodeError:
-        print(f"dotenv-lint: {ascii(input_name)}: input is not valid UTF-8", file=sys.stderr)
+        _print_error(f"dotenv-lint: {ascii(input_name)}: input is not valid UTF-8")
         return 2
     except OSError as exc:
         name = input_name if exc.filename is None else exc.filename
         reason = exc.strerror or "unable to read input"
-        print(f"dotenv-lint: {_display_name(str(name))}: {reason}", file=sys.stderr)
+        _print_error(f"dotenv-lint: {_display_name(str(name))}: {reason}")
         return 2
     except ValueError:
-        print("dotenv-lint: invalid input path", file=sys.stderr)
+        _print_error("dotenv-lint: invalid input path")
         return 2
 
     failed = False
@@ -133,6 +132,14 @@ def _main(argv: Optional[List[str]] = None) -> int:
     if args.format == "json":
         print(json.dumps(report, indent=2))
     return 1 if failed else 0
+
+
+def _print_error(message: str) -> None:
+    """Keep input diagnostics readable even on restrictive stderr streams."""
+    encoding = getattr(sys.stderr, "encoding", None)
+    if encoding:
+        message = message.encode(encoding, errors="backslashreplace").decode(encoding)
+    print(message, file=sys.stderr)
 
 
 def _display_name(name: str) -> str:

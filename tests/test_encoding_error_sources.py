@@ -56,3 +56,28 @@ class EncodingErrorSourceTests(unittest.TestCase):
             self.assertEqual(main([str(bad)]), 2)
         self.assertIn(ascii(str(bad)), errors.getvalue())
         self.assertTrue(errors.getvalue().isascii())
+
+    def test_ascii_stderr_preserves_invalid_example_diagnostics(self):
+        example = self.root / "café.env"
+        example.write_text("é=1\n", encoding="utf-8")
+        raw = io.BytesIO()
+        with io.TextIOWrapper(raw, encoding="ascii", errors="strict", write_through=True) as errors:
+            with contextlib.redirect_stderr(errors):
+                code = main(["unread.env", "--example", str(example)])
+            diagnostic = raw.getvalue().decode("ascii")
+        self.assertEqual(code, 2)
+        self.assertIn("E002 error", diagnostic)
+        self.assertIn(r"caf\xe9.env", diagnostic)
+        self.assertNotIn("input is not valid UTF-8", diagnostic)
+        self.assertNotIn("unread.env", diagnostic)
+
+    def test_ascii_stderr_can_report_a_missing_unicode_path(self):
+        missing = self.root / "café.env"
+        raw = io.BytesIO()
+        with io.TextIOWrapper(raw, encoding="ascii", errors="strict", write_through=True) as errors:
+            with contextlib.redirect_stderr(errors):
+                code = main([str(missing)])
+            diagnostic = raw.getvalue().decode("ascii")
+        self.assertEqual(code, 2)
+        self.assertIn(r"caf\xe9.env", diagnostic)
+        self.assertNotIn("output encoding", diagnostic)
