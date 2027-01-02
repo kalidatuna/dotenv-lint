@@ -144,7 +144,8 @@ python scripts/check_installed.py
 The installation checks run from a temporary directory, remove `PYTHONPATH`, and
 use isolated Python mode for module execution. They exercise both the console
 command and installed module, including structured diagnostics and GitHub
-annotations. Run them after a regular install rather than an editable install
+annotations, plus the installed MIT license declaration and bundled license text.
+Run them after a regular install rather than an editable install
 to catch missing packaged files. CI runs these checks on each supported Python
 version in its matrix.
 

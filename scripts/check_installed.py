@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from importlib.metadata import distribution
 from pathlib import Path
 
 
@@ -35,6 +36,15 @@ class InstalledPackageTests(unittest.TestCase):
             self.assertEqual(result.stderr, b"")
             self.assertTrue(result.stdout.startswith(b"dotenv-lint "))
         self.assertEqual(console.stdout, module.stdout)
+
+    def test_distribution_preserves_mit_license_metadata_and_text(self):
+        package = distribution("dotenv-lint")
+        self.assertEqual(package.metadata["License-Expression"], "MIT")
+        self.assertEqual(package.metadata.get_all("License-File"), ["LICENSE"])
+        self.assertEqual(
+            package.read_text("licenses/LICENSE"),
+            (self.checkout / "LICENSE").read_text(encoding="utf-8"),
+        )
 
     def test_console_lints_fixture_against_example(self):
         fixtures = self.checkout / "tests" / "fixtures"
